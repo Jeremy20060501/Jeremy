@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>鑫鑫莹莹 情侣点餐菜单</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
+        }
+        body {
+            background-color: #f8f0ff;
+            padding: 15px;
+            color: #4b2e68;
+            padding-bottom: 80px;
+        }
+        /* 头部样式 */
+        .header {
+            text-align: center;
+            padding: 22px 15px;
+            background: linear-gradient(135deg, #a878d6, #7b4bb7);
+            border-radius: 22px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 12px #d9c4f0;
+        }
+        .header h1 {
+            color: #ffffff;
+            font-size: 24px;
+            margin-bottom: 8px;
+            letter-spacing: 1px;
+        }
+        .header p {
+            color: #f3e8ff;
+            font-size: 14px;
+        }
+        .title-icon {
+            font-size: 34px;
+            margin: 8px 0;
+        }
+        /* 分类标签 */
+        .tab-box {
+            display: flex;
+            overflow-x: auto;
+            gap: 10px;
+            padding: 6px 0;
+            margin-bottom: 15px;
+            -webkit-overflow-scrolling: touch;
+        }
+        .tab-box::-webkit-scrollbar { display: none; }
+        .tab-item {
+            flex-shrink: 0;
+            padding: 9px 18px;
+            background: #e2d0f5;
+            border-radius: 25px;
+            color: #6a3c94;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            transition: 0.2s ease;
+        }
+        .tab-item.active {
+            background: #7b4bb7;
+            color: #fff;
+        }
+        /* 按钮区域 */
+        .order-btn-wrap {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        .submit-order {
+            padding: 12px 35px;
+            background: #7b4bb7;
+            color: #fff;
+            border: none;
+            border-radius: 25px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        /* 菜品列表 */
+        .food-box { display: none; }
+        .food-box.show { display: block; }
+        .food-item {
+            background: #ffffff;
+            border-radius: 18px;
+            padding: 14px;
+            margin-bottom: 14px;
+            box-shadow: 0 2px 8px #e0cff2;
+        }
+        .food-name {
+            font-size: 15px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+        .operate {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin: 10px 0;
+        }
+        .num-btn {
+            width: 32px;
+            height: 32px;
+            border: none;
+            border-radius: 50%;
+            background: #a878d6;
+            color: #fff;
+            font-size: 18px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .num-text {
+            width: 36px;
+            text-align: center;
+            font-size: 16px;
+            font-weight: bold;
+        }
+        .remark-input {
+            width: 100%;
+            padding: 9px 12px;
+            border: 1px solid #d9c4f0;
+            border-radius: 12px;
+            margin-top: 6px;
+            outline: none;
+            font-size: 14px;
+            color: #4b2e68;
+            background: #fdf9ff;
+        }
+        .remark-input::placeholder { color: #b49cd2; }
+        /* 底部总数栏 */
+        .total-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: #6a3c94;
+            color: #fff;
+            text-align: center;
+            padding: 14px;
+            font-size: 16px;
+        }
+        /* 订单弹窗（预览） */
+        .order-mask {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.6);
+            display: none;
+            z-index: 999;
+            padding: 15px;
+        }
+        .order-popup {
+            width: 100%;
+            max-width: 500px;
+            max-height: 85vh;
+            background: #fff;
+            border-radius: 20px;
+            margin: 0 auto;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+        }
+        .order-title {
+            font-size: 20px;
+            font-weight: bold;
+            text-align: center;
+            color: #7b4bb7;
+            margin-bottom: 15px;
+        }
+        .order-list {
+            flex: 1;
+            overflow-y: auto;
+            margin-bottom: 15px;
+        }
+        .order-item {
+            padding: 10px 0;
+            border-bottom: 1px solid #eee;
+        }
+        .order-food-name {
+            font-size: 15px;
+            font-weight: 600;
+        }
+        .order-num {
+            color: #7b4bb7;
+            margin: 4px 0;
+        }
+        .order-remark {
+            font-size: 13px;
+            color: #888;
+        }
+        .empty-tip {
+            text-align: center;
+            color: #999;
+            padding: 40px 0;
+            font-size: 15px;
+        }
+        .popup-btn-group {
+            display: flex;
+            gap: 10px;
+        }
+        .popup-btn {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 25px;
+            font-size: 15px;
+            cursor: pointer;
+        }
+        .btn-close {
+            background: #e2d0f5;
+            color: #6a3c94;
+        }
+        .btn-clear {
+            background: #7b4bb7;
+            color: #fff;
+        }
+        .btn-submit-real {
+            background: #28a745;
+            color: #fff;
+        }
+        /* 最终订单结算页面 */
+        .final-order-page {
+            display: none;
+            width: 100%;
+            max-width: 500px;
+            margin: 0 auto;
+            background: #fff;
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: 0 0 15px rgba(0,0,0,0.1);
+        }
+        .final-header {
+            text-align: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #eee;
+        }
+        .final-time {
+            color: #7b4bb7;
+            font-size: 14px;
+            margin-top: 8px;
+        }
+        .final-list {
+            max-height: 60vh;
+            overflow-y: auto;
+            margin-bottom: 20px;
+        }
+        .final-total {
+            text-align: center;
+            font-size: 18px;
+            font-weight: bold;
+            padding: 15px 0;
+            border-top: 1px solid #eee;
+            color: #7b4bb7;
+        }
+        .back-btn {
+            width: 100%;
+            padding: 12px;
+            background: #7b4bb7;
+            color: #fff;
+            border: none;
+            border-radius: 25px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+        /* 页面切换 */
+        .menu-page { display: block; }
+    </style>
+</head>
+<body>
+    <!-- 点餐主页面 -->
+    <div class="menu-page">
+        <div class="header">
+            <div class="title-icon">💜 鑫鑫莹莹 💜</div>
+            <h1>情侣专属点餐菜单</h1>
+            <p>美味佳肴 · 随心挑选 🍽️</p>
+        </div>
+
+        <div class="tab-box">
+            <div class="tab-item active" data-type="pork">猪肉类</div>
+            <div class="tab-item" data-type="beef">牛羊肉类</div>
+            <div class="tab-item" data-type="poultry">禽兔类</div>
+            <div class="tab-item" data-type="seafood">海鲜类</div>
+            <div class="tab-item" data-type="vegetable">素菜蛋豆制品</div>
+            <div class="tab-item" data-type="soup">汤品类</div>
+            <div class="tab-item" data-type="staple">主食小吃</div>
+            <div class="tab-item" data-type="drink">饮品甜品</div>
+        </div>
+
+        <div class="order-btn-wrap">
+            <button class="submit-order" id="lookOrderBtn">查看订单</button>
+        </div>
+
+        <!-- 猪肉类 -->
+        <div class="food-box show" id="pork">
+            <div class="food-item"><div class="food-name">回锅肉</div><div class="operate"><button class="num-btn minus">-</button><span class="num-text">0</span><button class="num-btn plus">+</button></div><input class="remark-input" placeholder="备注：口味、忌口、做法..."></div>
+            <div class="food-item"><div class="food-name">鱼香肉丝</div><div class="operate"><button class="num-btn minus">-</button><span class="num-text">0</span><button class="num-btn plus">+</button></div><input class="remark-input" placeholder="备注：口味、忌口、做法..."></div>
+            <div class="food-item"><div class="food-name">盐煎肉</div><div class="operate"><button class="num-btn minus">-</button><span class="num-text">0</span><button class="num-btn plus">+</button></div><input class="remark-input" placeholder="备注：口味、忌口、做法..."></div>
+            <div class="food-item"><div class="food-name">蒜泥白肉</div><div class="operate"><button class="num-btn minus">-</button><span class="num-text">0</span><button class="num-btn plus">+</button></div><input class="remark-input" placeholder="备注：口味、忌口、做法..."></div>
+            <div class="food-item"><div class="food-name">水煮肉片</div><div class="operate"><button class="num-btn minus">-</button><span class="num-text">0</span><button class="num-btn plus">+</button></div><input class="remark-input" placeholder="备注：口味、忌口、做法..."></div>
+            <div class="food-item"><div class="food-name">东坡肘子</div><div class="operate"><button class="num-btn minus">-</button><span class="num-text">0</span><button class="num-btn plus">+</button></div><input class="remark-input" placeholder="备注：口味、忌口、做法..."></div>
+            <div class="food-item"><div class="food-name">红烧肉</div><div class="operate"><button class="num-btn minus">-</button><span class="num-text">0</span><button class="num-btn plus">+</button></div><input class="remark-input" placeholder="备注：口味、忌口、做法..."></div>
+            <div class="food-item"><div class="food-name">粉蒸肉</div><div class="operate"><button class="num-btn minus">-</button><span class="num-text">0</span><button class="num-btn plus">+</button></div><input class="remark-input" placeholder="备注：口味、忌口、做法..."></div>
+            <div class="food-item"><div class="food-name">咸烧白（扣肉）</div><div class="operate"><button class="num-btn minus">-</button><span class="num-text">0</span><button class="num-btn plus">+</button></div><input class="remark-input" placeholder="备注：口味、忌口、做法..."></div>
+            <div class="food-item"><div class="food-name">甜烧白（夹沙肉）</div><div class="operate"><button class="num-btn minus">-</button><span class="num-text">0</span><button class="num-btn plus">+</button></div><input class="remark-input" placeholder="备注：口味、忌口、做法..."></div>
+            <div class="food-item"><div class="food-name">梅菜扣肉</div><div class="operate"><button class="num-btn minus">-</button><span class="num-text">0</span><button class="num-btn plus">+</button></div><input class="remark-input" placeholder="备注：口味、忌口、做法..."></div>
+            <div class="food-item"><div class="food-name">糖醋排骨</div><div class="operate"><button class="num-btn minus">-</button><span class="num-text">0</span><button class="num-btn plus">+</button></div><input class="remark-input" placeholder="备注：口味、忌口、做法..."></div>
+            <div class="food-item"><div class="food-name">红烧排骨</div><div class="operate"><button class="num-btn minus">-</button><span class="num-text">0</span><button class="num-btn plus">+</button></div><input class="remark-input" placeholder="备注：口味、忌口、做法..."></div>
+            <div class="food-item"><div class="food-name">青椒肉丝</div><div class="operate"><button class="num-btn minus">-</button><span class="num-text">0</span><button class="num-btn plus">+</button></div><input class="remark-input" placeholder="备注：口味、忌口、做法..."></div>
+            <div class="food-item"><div class="food-name">木耳肉片</div><div class="operate"><button class="num-btn minus">-</button><span class="num-text">0</span><button class="num-btn plus">+</button></div><input class="remark-input" placeholder="备注：口味、忌口、做法..."></div>
+            <div class="food-item"><div class="food-name">京酱肉丝</div><div class="operate"><button class="num-btn minus">-</button><span class="num-text">0</span><button class="num-btn plus">+</button></div><input class="remark-input" placeholder="备注：口味、忌口、做法..."></div>
+            <div class="food-item"><div class="food-name">木须肉</div><div class="operate"><button class="num-btn minus">-</button><span class="num-text">0</span><button class="num-btn plus">+</button></div><input class="remark-input" placeholder="备注：口味、忌口、做法..."></div>
+            <div class="food-item"><div class="food-name">农家小炒肉</div><div class="operate"><button class="num-btn minus">-</button><span class="num-text">0</span><button class="num-btn plus">+</button></div><input class="remark-input" placeholder="备注：口味、忌口、做法..."></div>
+            <div class="food-item"><div class="food-name">酱香猪蹄</div><div class="operate"><button class="num-btn minus">-</button><span class="num-text">0</span><button class="num-btn plus">+</button></div><input class="remark-input" placeholder="备注：口味、忌口、做法..."></div>
+            <div class="food-item"><div class="food-name">卤味拼盘</div><div class="operate"><button class="num-btn minus">-</button><span class="num-text">0</span><button class="num-btn plus">+</button></div><input class="remark-input" placeholder="备注：口味、忌口、做法..."></div>
+        </div>
+        <!-- 牛羊肉类 -->
+        <div class="food-box" id="beef">
+            <div class="food-item"><div class="food-name">水煮牛肉</div><div class="operate"><button class="num-btn minus">-</button><span class="num-text">0</span><button class="num-btn plus">+</button></div><input class="remark-input" placeholder="备注：口味、忌口、做法..."></div>
+            <div class="food-item"><div class="food-name">夫妻肺片</div><div class="operate"><button class="num-btn minus">-</button><span class="num-text">0</span><button class="num-btn plus">+</button></div><input class="remark-input" placeholder="备注：口味、忌口、做法..."></div>
+            <div class="food-item"><div class="food-name">孜然牛肉</div><div class="operate"><button class="num-btn minus">-</button><span class="num-text">0</span><button class="num-btn plus">+</button></div><input class="remark-input" placeholder="备注：口味、忌口、做法..."></div>
+            <div class="food-item"><div class="food-name">葱爆羊肉</div><div class="operate"><button class="num-btn minus">-</button><span class="num-text">0</span><button class="num-btn plus">+</button></div><input class="remark-input" placeholder="备注：口味、忌口、做法..."></div>
+            <div class="food-item"><div class="food-name">红烧牛腩</div><div class="operate"><button class="num-btn minus">-</button><span class="num-text">0</span><button class="num-btn plus">+</button></div><input class="remark-input" placeholder="备注：口味、忌口、做法..."></div>
+            <div class="food-item"><div class="food-name">黑椒牛柳</div><div class="operate"><button class="num-btn minus">-</button><span class="num-text">0</span><button class="num-btn plus">+</button></div><input class="remark-input" placeholder="备注：口味、忌口、做法..."></div>
+            <div class="food-item"><div class="food-name">土豆炖牛肉</div><div class="operate"><button class="num-btn minus">-</button><span class="num-text">0</span><button class="num-btn plus">+</button></div><input class="remark-input" placeholder="备注：口味、忌口、做法..."></div>
+            <div class="food-item"><div class="food-name">清炖羊肉</div><div class="operate"><button class="num-btn minus">-</button><span class="num-text">0</span><button class="num-btn plus">+</button></div><input class="remark-input" placeholder="备注：口味、忌口、做法..."></div>
+            <div class="food-item"><div class="food-name">烤羊肉串</div><div class="operate"><button class="num-btn minus">-</button><span class="num-text">0</span><button class="num-btn plus">+</button></div><input class="remark-input" placeholder="备注：口味、忌口、做法..."></div>
+            <div class="food-item"><div class="food-name">牛肉火锅</div><div class="operate"><button class="num-btn minus">-</button><span class="num-text">0</span><button class="num-btn plus">+</button></div><input class="remark-input" placeholder="备注：口味、忌口、做法..."></div>
+        </div>
+        <!-- 禽兔类 -->
+        <div class="food-box" id="poultry">
+            <div class="food-item"><div class="food-name">辣子鸡</div><div class="operate"><button class="num-btn minus">-</button><span class="num-text">0</span><button class="num-btn plus">+</button></div><input class="remark-input" placeholder="备注：口味、忌口、做法..."></div>
+            <div class="food-item"><div class="food-name">口水鸡</div><div class="operate"><button class="num-btn minus">-</button><span class="num-text">0</span><button class="num-btn plus">+</button></div><input class="remark-input" placeholder="备注：口味、忌口、做法..."></div>
+            <div class="food-item"><div class="food-name">宫保鸡丁</div><div class="operate"><button class="num-btn minus">-</button><span class="num-text">0</span><button class="num-btn plus">+</button></div><input class="remark-input" placeholder="备注：口味、忌口、做法..."></div>
+            <div class="food-item"><div class="food-name">啤酒鸭</div><div class="operate"><button class="num-btn minus">-</button><span class="num-text">0</span><button class="num-btn plus">+</button></div><input class="remark-input" placeholder="备注：口味、忌口、做法..."></div>
+            <div class="food-item"><div class="food-name">香酥鸭</div><div class="operate"><button class="num-btn minus">-</button><span class="num-text">0</span><button class="num-btn plus">+</button></div><input class="remark-input" placeholder="备注：口味、忌口、做法..."></div>
+            <div class="food-item"><div class="food-name">白切鸡</div><div class="operate"><button class="num-btn minus">-</button><span class="num-text">0</span><button class="num-btn plus">+</button></div><input class="remark-input" placeholder="备注：口味、忌口、做法..."></div>
+            <div class="food-item"><div class="food-name">三杯鸡</div><div class="operate"><button class="num-btn minus">-</button><span class="num-text">0</span><button class="num-btn plus">+</button></div><input class="remark-input" placeholder="备注：口味、忌口、做法..."></div>
+            <div class="food-item"><div class="food-name">香菇滑鸡</div><div class="operate"><button class="num-btn minus">-</button><span class="num-text">0</span><button class="num-btn plus">+</button></div><input class="remark-input" placeholder="备注：口味、忌口、做法..."></div>
+            <div class="food-item"><div class="food-name">红烧鸡块</div><div class="operate"><button class="num-btn minus">-</button><span class="num-text">0</span><button class="num-btn plus">+</button></div><input class="remark-input" placeholder="备注：口味、忌口、做法..."></div>
+            <div class="food-item"><div class="food-name">陈皮鸭</div><div class="operate"><button class="num-btn minus">-</button><span class="num-text">0</span><button class="num-btn plus">+</button></div><input class="remark-input" placeholder="备注：口味、忌口、做法..."></div>
+            <div class="food-item"><div class="food-name">红烧兔肉</div><div class="operate"><button class="num-btn minus">-</button><span class="num-text">0</span><button class="num-btn plus">+</button></div><input class="remark-input" placeholder="备注：口味、忌口、做法..."></div>
+            <div class="food-item"><div class="food-name">冷吃兔</div><div class="operate"><button class="num-btn minus">-</button><span class="num-text">0</span><button class="num-btn plus">+</button></div><input class="remark-input" placeholder="备注：口味、忌口、做法..."></div>
+        </div>
+        <!-- 海鲜类 -->
+        <div class="food-box" id="seafood">
+            <div class="food-item"><div class="food-name">香辣蟹</div><div class="operate"><button class="num-btn minus">-</button><span class="num-text">0</span><button class="num-btn plus">+</button></div><input class="remark-input" placeholder="备注：口味、忌口、做法..."></div>
+            <div class="food-item"><div class="food-name">油焖大虾</div><div class="operate"><button class="num-btn minus">-</button><span class="num-text">0</span><button class="num-btn plus">+</button></div><input class="remark-input" placeholder="备注：口味、忌口、做法..."></div>
+            <div class="food-item"><div class="food-name">清蒸鲈鱼</div><div class="operate"><button class="num-btn minus">-</button><span class="num-text">0</span><button class="num-btn plus">+</button></div><input class="remark-input" placeholder="备注：口味、忌口、做法..."></div>
+            <div class="food-item"><div class="food-name">蒜蓉粉丝扇贝</div><div class="operate"><button class="num-btn minus">-</button><span class="num-text">0</span><button class="num-btn plus">+</button></div><input class="remark-input" placeholder="备注：口味、忌口、做法..."></div>
+            <div class="food-item"><div class="food-name">红烧鱼</div><div class="operate"><button class="num-btn minus">-</button><span class="num-text">0</span><button class="num-btn plus">+</button></div><input class="remark-input" placeholder="备注：口味、忌口、做法..."></div>
+            <div class="food-item"><div class="food-name">酸菜鱼</div><div class="operate"><button class="num-btn minus">-</button><span class="num-text">0</span><button class="num-btn plus">+</button></div><input class="remark-input" placeholder="备注：口味、忌口、做法..."></div>
+            <div class="food-item"><div class="food-name">水煮鱼</div><div class="operate"><button class="num-btn minus">-</button><span class="num-text">0</span><button class="num-btn plus">+</button></div><input class="remark-input" placeholder="备注：口味、忌口、做法..."></div>
+            <div class="food-item"><div class="food-name">椒盐皮皮虾</div><div class="operate"><button class="num-btn minus">-</button><span class="num-text">0</span><button class="num-btn plus">+</button></div><input class="remark-input" placeholder="备注：口味、忌口、做法..."></div>
+            <div class="food-item"><div class="food-name">爆炒花甲</div><div class="operate"><button class="num-btn minus">-</button><span class="num-text">0</span><button class="num-btn plus">+</button></div><input class="remark-input" placeholder="备注：口味、忌口、做法..."></div>
+            <div class="food-item"><div class="food-name">白灼虾</div><div class="operate"><button class="num-btn minus">-</button><span class="num-text">0</span><button class="num-btn plus">+</button></div><input class="remark-input" placeholder="备注：口味、忌口、做法..."></div>
+        </div>
+        <!-- 素菜蛋豆制品 -->
+        <div class="food-box" id="vegetable">
+            <div class="food-item"><div class="food-name">麻婆豆腐</div><div class="operate"><button class="num-btn minus">-</button><span class="num-text">0</span><button class="num-btn plus">+</button></div><input class="remark-input" placeholder="备注：口味、忌口、做法..."></div>
+            <div class="food-item"><div class="food-name">酸辣土豆丝</div><div class="operate"><button class="num-btn minus">-</button><span class="num-text">0</span><button class="num-btn plus">+</button></div><input class="remark-input" placeholder="备注：口味、忌口、做法..."></div>
+            <div class="food-item"><div class="food-name">清炒时蔬</div><div class="operate"><button class="num-btn minus">-</button><span class="num-text">0</span><button class="num-btn plus">+</button></div><input class="remark-input" placeholder="备注：口味、忌口、做法..."></div>
+            <div class="food-item"><div class="food-name">番茄炒蛋</div><div class="operate"><button class="num-btn minus">-</button><span class="num-text">0</span><button class="num-btn plus">+</button></div><input class="remark-input" placeholder="备注：口味、忌口、做法..."></div>
+            <div class="food-item"><div class="food-name">凉拌黄瓜</div><div class="operate"><button class="num-btn minus">-</button><span class="num-text">0</span><button class="num-btn plus">+</button></div><input class="remark-input" placeholder="备注：口味、忌口、做法..."></div>
+            <div class="food-item"><div class="food-name">干煸豆角</div><div class="operate"><button class="num-btn minus">-</button><span class="num-text">0</span><button class="num-btn plus">+</button></div><input class="remark-input" placeholder="备注：口味、忌口、做法..."></div>
+            <div class="food-item"><div class="food-name">手撕包菜</div><div class="operate"><button class="num-btn minus">-</button><span class="num-text">0</span><button class="num-btn plus">+</button></div><input class="remark-input" placeholder="备注：口味、忌口、做法..."></div>
+            <div class="food-item"><div class="food-name">蒜蓉油麦菜</div><div class="operate"><button class="num-btn minus">-</button><span class="num-text">0</span><button class="num-btn plus">+</button></div><input class="remark-input" placeholder="备注：口味、忌口、做法..."></div>
+            <div class="food-item"><div class="food-name">红烧茄子</div><div class="operate"><button class="num-btn minus">-</button><span class="num-text">0</span><button class="num-btn plus">+</button></div><input class="remark-input" placeholder="备注：口味、忌口、做法..."></div>
+            <div class="food-item"><div class="food-name">家常豆腐</div><div class="operate"><button class="num-btn minus">-</button><span class="num-text">0</span><button class="num-btn plus">+</button></div><input class="remark-input" placeholder="备注：口味、忌口、做法..."></div>
+            <div class="food-item"><div class="food-name">香菇青菜</div><div class="operate"><button class="num-btn minus">-</button><span class="num-text">0</span><button class="num-btn plus">+</button></div><input class="remark-input" placeholder="备注：口味、忌口、做法..."></div>
+            <div class="food-item"><div class="food-name">凉拌木耳</div><div class="operate"><button class="num-btn minus">-</button><span class="num-text">0</span><button class="num-btn plus">+</button></div><input class="remark-input" placeholder="备注：口味、忌口、做法..."></div>
+        </div>
+        <!-- 汤品类 -->
+        <div class="food-box" id="soup">
+            <div class="food-item"><div class="food-name">番茄鸡蛋汤</div><div class="operate"><button class="num-btn minus">-</button><span class="num-text">0</span><button class="num-btn plus">+</button></div><input class="remark-input" placeholder="备注：口味、忌口、做法..."></div>
+            <div class="food-item"><div class="food-name">紫菜蛋花汤</div><div class="operate"><button class="num-btn minus">-</button><span class="num-text">0</span><button class="num-btn plus">+</button></div><input class="remark-input" placeholder="备注：口味、忌口、做法..."></div>
+            <div class="food-item"><div class="food-name">冬瓜排骨汤</div><div class="operate"><button class="num-btn minus">-</button><span class="num-text">0</span><button class="num-btn plus">+</button></div><input class="remark-input" placeholder="备注：口味、忌口、做法..."></div>
+            <div class="food-item"><div class="food-name">莲藕排骨汤</div><div class="operate"><button class="num-btn minus">-</button><span class="num-text">0</span><button class="num-btn plus">+</button></div><input class="remark-input" placeholder="备注：口味、忌口、做法..."></div>
+            <div class="food-item"><div class="food-name">鸡汤</div><div class="operate"><button class="num-btn minus">-</button><span class="num-text">0</span><button class="num-btn plus">+</button></div><input class="remark-input" placeholder="备注：口味、忌口、做法..."></div>
+            <div class="food-item"><div class="food-name">老鸭汤</div><div class="operate"><button class="num-btn minus">-</button><span class="num-text">0</span><button class="num-btn plus">+</button></div><input class="remark-input" placeholder="备注：口味、忌口、做法..."></div>
+            <div class="food-item"><div class="food-name">菌菇汤</div><div class="operate"><button class="num-btn minus">-</button><span class="num-text">0</span><button class="num-btn plus">+</button></div><input class="remark-input" placeholder="备注：口味、忌口、做法..."></div>
+            <div class="food-item"><div class="food-name">酸辣汤</div><div class="operate"><button class="num-btn minus">-</button><span class="num-text">0</span><button class="num-btn plus">+</button></div><input class="remark-input" placeholder="备注：口味、忌口、做法..."></div>
+        </div>
+        <!-- 主食小吃 -->
+        <div class="food-box" id="staple">
+            <div class="food-item"><div class="food-name">米饭</div><div class="operate"><button class="num-btn minus">-</button><span class="num-text">0</span><button class="num-btn plus">+</button></div><input class="remark-input" placeholder="备注：口味、忌口、做法..."></div>
+            <div class="food-item"><div class="food-name">蛋炒饭</div><div class="operate"><button class="num-btn minus">-</button><span class="num-text">0</span><button class="num-btn plus">+</button></div><input class="remark-input" placeholder="备注：口味、忌口、做法..."></div>
+            <div class="food-item"><div class="food-name">扬州炒饭</div><div class="operate"><button class="num-btn minus">-</button><span class="num-text">0</span><button class="num-btn plus">+</button></div><input class="remark-input" placeholder="备注：口味、忌口、做法..."></div>
+            <div class="food-item"><div class="food-name">清汤面</div><div class="operate"><button class="num-btn minus">-</button><span class="num-text">0</span><button class="num-btn plus">+</button></div><input class="remark-input" placeholder="备注：口味、忌口、做法..."></div>
+            <div class="food-item"><div class="food-name">红烧牛肉面</div><div class="operate"><button class="num-btn minus">-</button><span class="num-text">0</span><button class="num-btn plus">+</button></div><input class="remark-input" placeholder="备注：口味、忌口、做法..."></div>
+            <div class="food-item"><div class="food-name">饺子</div><div class="operate"><button class="num-btn minus">-</button><span class="num-text">0</span><button class="num-btn plus">+</button></div><input class="remark-input" placeholder="备注：口味、忌口、做法..."></div>
+            <div class="food-item"><div class="food-name">抄手</div><div class="operate"><button class="num-btn minus">-</button><span class="num-text">0</span><button class="num-btn plus">+</button></div><input class="remark-input" placeholder="备注：口味、忌口、做法..."></div>
+            <div class="food-item"><div class="food-name">小笼包</div><div class="operate"><button class="num-btn minus">-</button><span class="num-text">0</span><button class="num-btn plus">+</button></div><input class="remark-input" placeholder="备注：口味、忌口、做法..."></div>
+            <div class="food-item"><div class="food-name">煎饼</div><div class="operate"><button class="num-btn minus">-</button><span class="num-text">0</span><button class="num-btn plus">+</button></div><input class="remark-input" placeholder="备注：口味、忌口、做法..."></div>
+            <div class="food-item"><div class="food-name">炸薯条</div><div class="operate"><button class="num-btn minus">-</button><span class="num-text">0</span><button class="num-btn plus">+</button></div><input class="remark-input" placeholder="备注：口味、忌口、做法..."></div>
+        </div>
+        <!-- 饮品甜品 -->
+        <div class="food-box" id="drink">
+            <div class="food-item"><div class="food-name">可乐</div><div class="operate"><button class="num-btn minus">-</button><span class="num-text">0</span><button class="num-btn plus">+</button></div><input class="remark-input" placeholder="备注：口味、忌口、做法..."></div>
+            <div class="food-item"><div class="food-name">雪碧</div><div class="operate"><button class="num-btn minus">-</button><span class="num-text">0</span><button class="num-btn plus">+</button></div><input class="remark-input" placeholder="备注：口味、忌口、做法..."></div>
+            <div class="food-item"><div class="food-name">橙汁</div><div class="operate"><button class="num-btn minus">-</button><span class="num-text">0</span><button class="num-btn plus">+</button></div><input class="remark-input" placeholder="备注：口味、忌口、做法..."></div>
+            <div class="food-item"><div class="food-name">酸梅汤</div><div class="operate"><button class="num-btn minus">-</button><span class="num-text">0</span><button class="num-btn plus">+</button></div><input class="remark-input" placeholder="备注：口味、忌口、做法..."></div>
+            <div class="food-item"><div class="food-name">柠檬水</div><div class="operate"><button class="num-btn minus">-</button><span class="num-text">0</span><button class="num-btn plus">+</button></div><input class="remark-input" placeholder="备注：口味、忌口、做法..."></div>
+            <div class="food-item"><div class="food-name">冰粉</div><div class="operate"><button class="num-btn minus">-</button><span class="num-text">0</span><button class="num-btn plus">+</button></div><input class="remark-input" placeholder="备注：口味、忌口、做法..."></div>
+            <div class="food-item"><div class="food-name">红糖糍粑</div><div class="operate"><button class="num-btn minus">-</button><span class="num-text">0</span><button class="num-btn plus">+</button></div><input class="remark-input" placeholder="备注：口味、忌口、做法..."></div>
+            <div class="food-item"><div class="food-name">双皮奶</div><div class="operate"><button class="num-btn minus">-</button><span class="num-text">0</span><button class="num-btn plus">+</button></div><input class="remark-input" placeholder="备注：口味、忌口、做法..."></div>
+            <div class="food-item"><div class="food-name">布丁</div><div class="operate"><button class="num-btn minus">-</button><span class="num-text">0</span><button class="num-btn plus">+</button></div><input class="remark-input" placeholder="备注：口味、忌口、做法..."></div>
+        </div>
+
+        <div class="total-bar">已选菜品总数：<span id="totalCount">0</span> 份</div>
+    </div>
+
+    <!-- 订单预览弹窗 -->
+    <div class="order-mask" id="orderMask">
+        <div class="order-popup">
+            <h3 class="order-title">📋 订单预览</h3>
+            <div class="order-list" id="orderList"></div>
+            <div class="popup-btn-group">
+                <button class="popup-btn btn-close" id="closeMask">返回修改</button>
+                <button class="popup-btn btn-clear" id="clearAll">清空订单</button>
+                <button class="popup-btn btn-submit-real" id="submitRealOrder">提交订单</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 最终订单结算页面（含下单时间+完整菜单） -->
+    <div class="final-order-page" id="finalOrderPage">
+        <div class="final-header">
+            <h2>✅ 订单提交成功</h2>
+            <p class="final-time" id="orderTime"></p>
+        </div>
+        <div class="final-list" id="finalOrderList"></div>
+        <div class="final-total" id="finalTotal"></div>
+        <button class="back-btn" id="backMenuBtn">返回点餐菜单</button>
+    </div>
+
+    <script>
+        // 元素获取
+        const tabItems = document.querySelectorAll('.tab-item');
+        const foodBoxList = document.querySelectorAll('.food-box');
+        const minusBtns = document.querySelectorAll('.minus');
+        const plusBtns = document.querySelectorAll('.plus');
+        const numTexts = document.querySelectorAll('.num-text');
+        const totalCountDom = document.getElementById('totalCount');
+        const foodItems = document.querySelectorAll('.food-item');
+        const remarkInputs = document.querySelectorAll('.remark-input');
+
+        const lookOrderBtn = document.getElementById('lookOrderBtn');
+        const orderMask = document.getElementById('orderMask');
+        const orderList = document.getElementById('orderList');
+        const closeMask = document.getElementById('closeMask');
+        const clearAll = document.getElementById('clearAll');
+        const submitRealOrder = document.getElementById('submitRealOrder');
+
+        const finalOrderPage = document.getElementById('finalOrderPage');
+        const orderTime = document.getElementById('orderTime');
+        const finalOrderList = document.getElementById('finalOrderList');
+        const finalTotal = document.getElementById('finalTotal');
+        const backMenuBtn = document.getElementById('backMenuBtn');
+        const menuPage = document.querySelector('.menu-page');
+
+        // 本地存储
+        function saveData() {
+            let data = [];
+            foodItems.forEach((item, idx) => {
+                data.push({
+                    num: numTexts[idx].innerText,
+                    remark: remarkInputs[idx].value
+                });
+            });
+            localStorage.setItem('orderData', JSON.stringify(data));
+        }
+        function loadData() {
+            let data = localStorage.getItem('orderData');
+            if (!data) return;
+            data = JSON.parse(data);
+            foodItems.forEach((item, idx) => {
+                if(data[idx]){
+                    numTexts[idx].innerText = data[idx].num;
+                    remarkInputs[idx].value = data[idx].remark;
+                }
+            });
+            calcTotal();
+        }
+
+        // 计算总数
+        function calcTotal() {
+            let total = 0;
+            numTexts.forEach(el => total += parseInt(el.innerText));
+            totalCountDom.innerText = total;
+        }
+
+        // 分类切换
+        tabItems.forEach(tab => {
+            tab.addEventListener('click', function () {
+                tabItems.forEach(t => t.classList.remove('active'));
+                this.classList.add('active');
+                const type = this.dataset.type;
+                foodBoxList.forEach(box => {
+                    box.classList.remove('show');
+                    if (box.id === type) box.classList.add('show');
+                });
+                saveData();
+            });
+        });
+
+        // 加减数量
+        minusBtns.forEach((btn, idx) => {
+            btn.addEventListener('click', () => {
+                let val = parseInt(numTexts[idx].innerText);
+                if (val > 0) {
+                    numTexts[idx].innerText = val - 1;
+                    calcTotal();
+                    saveData();
+                }
+            });
+        });
+        plusBtns.forEach((btn, idx) => {
+            btn.addEventListener('click', () => {
+                let val = parseInt(numTexts[idx].innerText);
+                numTexts[idx].innerText = val + 1;
+                calcTotal();
+                saveData();
+            });
+        });
+
+        // 备注保存
+        remarkInputs.forEach(input => {
+            input.addEventListener('input', saveData);
+        });
+
+        // 渲染预览订单
+        function renderOrder() {
+            let html = '';
+            foodItems.forEach(item => {
+                const name = item.querySelector('.food-name').innerText;
+                const num = parseInt(item.querySelector('.num-text').innerText);
+                const remark = item.querySelector('.remark-input').value.trim();
+                if (num > 0) {
+                    html += `<div class="order-item"><div class="order-food-name">${name}</div><div class="order-num">数量：${num} 份</div><div class="order-remark">备注：${remark || '无'}</div></div>`;
+                }
+            });
+            orderList.innerHTML = html || '<div class="empty-tip">暂无已点菜品</div>';
+        }
+
+        // 打开预览
+        lookOrderBtn.addEventListener('click', () => {
+            renderOrder();
+            orderMask.style.display = 'block';
+        });
+        // 关闭预览
+        closeMask.addEventListener('click', () => {
+            orderMask.style.display = 'none';
+        });
+        // 清空订单
+        clearAll.addEventListener('click', () => {
+            numTexts.forEach(el => el.innerText = 0);
+            remarkInputs.forEach(input => input.value = '');
+            calcTotal();
+            renderOrder();
+            saveData();
+        });
+
+        // 格式化时间
+        function getNowTime() {
+            const now = new Date();
+            const y = now.getFullYear();
+            const m = String(now.getMonth() + 1).padStart(2,'0');
+            const d = String(now.getDate()).padStart(2,'0');
+            const h = String(now.getHours()).padStart(2,'0');
+            const mi = String(now.getMinutes()).padStart(2,'0');
+            const s = String(now.getSeconds()).padStart(2,'0');
+            return `${y}-${m}-${d} ${h}:${mi}:${s}`;
+        }
+
+        // 提交订单 → 跳转最终结算页（带时间+完整菜单）
+        submitRealOrder.addEventListener('click', () => {
+            orderMask.style.display = 'none';
+            let html = '';
+            let total = 0;
+            foodItems.forEach(item => {
+                const name = item.querySelector('.food-name').innerText;
+                const num = parseInt(item.querySelector('.num-text').innerText);
+                const remark = item.querySelector('.remark-input').value.trim();
+                total += num;
+                if (num > 0) {
+                    html += `<div class="order-item"><div class="order-food-name">${name}</div><div class="order-num">数量：${num} 份</div><div class="order-remark">备注：${remark || '无'}</div></div>`;
+                }
+            });
+            // 赋值下单时间
+            orderTime.innerText = `下单时间：${getNowTime()}`;
+            finalOrderList.innerHTML = html || '<div class="empty-tip">未选择任何菜品</div>';
+            finalTotal.innerText = `合计：${total} 份菜品`;
+            // 页面切换
+            menuPage.style.display = 'none';
+            finalOrderPage.style.display = 'block';
+        });
+
+        // 返回点餐页面
+        backMenuBtn.addEventListener('click', () => {
+            finalOrderPage.style.display = 'none';
+            menuPage.style.display = 'block';
+        });
+
+        // 初始化加载数据
+        window.onload = loadData;
+    </script>
+</body>
+</html>
